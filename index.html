@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-root="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sai Venkat — Applied AI &amp; ML</title>
+<meta name="description" content="Sai Venkat trains small models and measures them: a fine-tuned LLM that reads receipts, hybrid search built from scratch, and a churn model that decides who gets an offer.">
+<meta name="theme-color" content="#ece8df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111110'/%3E%3Crect x='14' y='14' width='9' height='9' fill='%23ff4f1a'/%3E%3Crect x='28' y='14' width='9' height='9' fill='%23ece8df'/%3E%3Crect x='42' y='28' width='9' height='9' fill='%23ece8df'/%3E%3Crect x='14' y='42' width='9' height='9' fill='%23ece8df'/%3E%3Crect x='28' y='42' width='9' height='9' fill='%23ece8df'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/v3.css">
+</head>
+<body>
+<a class="skip" href="#worlds">Skip to projects</a>
+
+<header class="bar mono">
+  <a class="id" href="#top"><b>Sai Venkat</b><span>©2026</span></a>
+  <nav aria-label="Sections"><a href="#worlds">Work</a><a href="#log">All projects</a><a href="#contact">Contact</a></nav>
+  <div class="right"><button class="srch" data-palette aria-label="Open command palette">Search <span data-kbd>Ctrl K</span></button><a class="hire" href="#contact" data-cursor="Talk">Hire me <span aria-hidden="true">→</span></a></div>
+</header>
+
+<!-- ============ HERO: particles fitted to my name ============ -->
+<section class="hero" id="top" aria-label="Introduction">
+  <h1 class="sr-name">Sai Venkat — applied AI and machine learning</h1>
+  <canvas aria-hidden="true"></canvas>
+  <p class="hello" lang="te">నమస్కారం<span lang="en">hello</span></p>
+  <div class="hero-l">
+    <a class="open mono" href="#contact"><i aria-hidden="true"></i>Open to AI / ML roles · 2027</a>
+    <p>I train small models and <em>measure</em> them until the numbers hold up.</p>
+    <div class="cta-row"><a class="btn solid" href="mailto:saivenkat262005@gmail.com?subject=Opportunity%20for%20Sai%20Venkat" data-cursor="Email">Email me</a><a class="btn" href="https://www.linkedin.com/in/saivenkat7/" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+  </div>
+  <div class="log" aria-hidden="true">
+    <div class="row"><span>Particle fit</span><b data-state>training</b></div>
+    <div class="row"><span>Step</span><b data-step>00000</b></div>
+    <div class="row"><span>Mean error</span><b data-err>—</b></div>
+    <div class="row"><span>Particles</span><b data-n>—</b></div>
+    <svg class="spark" viewBox="0 0 330 34" preserveAspectRatio="none"><path d=""/></svg>
+    <div class="hint">Move to add noise · <kbd>click</kbd> to re-initialise</div>
+  </div>
+</section>
+
+<main>
+<!-- ============ INDEX ============ -->
+<section class="index" id="worlds">
+  <h2 class="split"><span>Three projects.</span><span class="o">Three worlds.</span></h2>
+  <div class="index-meta rv">
+    <p>Built from real outputs. Play with them.</p>
+    <span class="mono">Scroll ↓</span>
+  </div>
+  <div class="worlds rv">
+    <a class="w-row" href="#extraction" data-viz="llm-document-extraction" data-cursor="Play" style="--c:#ff4f1a;--fg:#111110">
+      <span class="n">01</span><span class="t">Receipt extraction</span><span class="d">QLoRA · 1.7B · 6 GB GPU</span>
+      <span class="k">93.4%<small>field accuracy</small></span><span class="a">→</span></a>
+    <a class="w-row" href="#rag" data-viz="hybrid-rag-financial-qa" data-cursor="Play" style="--c:#2b3dff;--fg:#ffffff">
+      <span class="n">02</span><span class="t">Hybrid RAG</span><span class="d">BM25 + dense · cited answers</span>
+      <span class="k">0.391<small>nDCG@10</small></span><span class="a">→</span></a>
+    <a class="w-row" href="#churn" data-viz="business-analytics-decision-intelligence" data-cursor="Play" style="--c:#d2ff3d;--fg:#0b1711">
+      <span class="n">03</span><span class="t">Customer churn</span><span class="d">LightGBM · SQL · offer policy</span>
+      <span class="k">+£2,147<small>vs −£728</small></span><span class="a">→</span></a>
+  </div>
+</section>
+
+<!-- ============ WORLD 01: receipts ============ -->
+<section class="world w-ex" id="extraction" aria-labelledby="ex-h">
+  <div class="w-head"><span class="mono">01 — Document AI · Nov 2026</span><span class="mono">SROIE receipts · 347 held-out</span></div>
+  <h3 id="ex-h" class="w-title rv">A small model<br>that reads receipts.</h3>
+  <div class="w-lede rv">
+    <p>1.7B model · QLoRA · 33 min on a 6 GB laptop GPU.</p>
+    <div class="big-delta"><s>75.0</s> → 93.4%<small>field accuracy, same model before → after fine-tuning</small></div>
+  </div>
+  <div class="ex-stage">
+    <div class="receipt-wrap rv"><div class="receipt"><div class="scan"></div><div class="receipt-body"></div></div></div>
+    <div class="ex-panel rv">
+      <div class="seg" role="group" aria-label="Model"><button data-mode="base">Base model</button><button data-mode="ft">Fine-tuned (mine)</button></div>
+      <div class="json" aria-live="polite"></div>
+      <div class="ex-score"><span class="mono">Fields exactly right</span><b data-score>–</b></div>
+      <div class="thumbs" role="group" aria-label="Pick a receipt"></div>
+    </div>
+  </div>
+  <div class="w-foot">
+    <div class="s rv"><b>+47.0 pts</b><span>all 4 fields right</span></div>
+    <div class="s rv"><b>4% → 86%</b><span>addresses visible after data fix</span></div>
+    <div class="s rv"><b>1,566 MB</b><span>peak GPU memory</span></div>
+    <a class="go rv" href="work/extraction.html">Read the case study →</a>
+  </div>
+  <p class="honest">Real saved test predictions.</p>
+</section>
+
+<!-- ============ WORLD 02: retrieval cloud ============ -->
+<section class="world w-rag" id="rag" aria-labelledby="rag-h">
+  <div class="w-head"><span class="mono">02 — Retrieval / RAG · Nov 2026</span><span class="mono">FiQA · 57,638 posts · 648 test questions</span></div>
+  <h3 id="rag-h" class="w-title rv">Ask the archive.<br>It shows its sources.</h3>
+  <div class="w-lede rv">
+    <p>BM25 from scratch + dense search · local LLM · cited answers.</p>
+    <div class="big-delta"><s>0.377</s> → 0.391<small>nDCG@10, dense search alone → hybrid (95% CI +0.004 to +0.023)</small></div>
+  </div>
+  <div class="rag-stage">
+    <div class="cloud rv" role="img" aria-label="A cloud of posts. The chosen question draws lines to the five posts it retrieved."><canvas></canvas></div>
+    <div class="rv">
+      <div class="qs" role="group" aria-label="Pick a question"></div>
+      <p class="ans" aria-live="polite"></p>
+      <div class="src"></div>
+      <div class="timing"></div>
+    </div>
+  </div>
+  <div class="w-foot">
+    <div class="s rv"><b>64%</b><span>of misses: found, ranked too low</span></div>
+    <div class="s rv"><b>100%</b><span>answers cite a source</span></div>
+    <div class="s rv"><b>0.243</b><span>my BM25 vs 0.236 in BEIR</span></div>
+    <a class="go rv" href="work/rag.html">Read the case study →</a>
+  </div>
+  <p class="honest">Real recorded answers. Dot positions illustrative.</p>
+</section>
+
+<!-- ============ WORLD 03: churn swarm ============ -->
+<section class="world w-churn" id="churn" aria-labelledby="churn-h">
+  <div class="w-head"><span class="mono">03 — Customer churn · Nov 2026</span><span class="mono">Online Retail II · test month Sep 2011</span></div>
+  <h3 id="churn-h" class="rv">2,768 customers.<br><span class="l">Who gets the £10 offer?</span></h3>
+  <div class="swarm-wrap">
+    <div class="swarm rv" role="img" aria-label="2,768 dots, one per customer, highest predicted churn risk in the centre. Lit dots get the offer under the chosen policy.">
+      <canvas></canvas>
+    </div>
+    <div class="panel rv">
+      <p class="q">One dot per customer. Riskiest in the centre. Pick who gets the offer.</p>
+      <div class="policies" role="group" aria-label="Offer policy">
+        <button data-p="everyone"><b>Everyone</b><span>2,768 offers</span></button>
+        <button data-p="spend"><b>Biggest spenders</b><span>1,121 offers</span></button>
+        <button data-p="model"><b>My model's picks</b><span>763 offers</span></button>
+        <button data-p="hindsight"><b>Perfect hindsight</b><span>upper bound</span></button>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="money">£0</div>
+        <div class="sub mono"></div>
+      </div>
+    </div>
+  </div>
+  <div class="w-foot">
+    <div class="s rv"><b>0.596</b><span>PR-AUC (logreg 0.592)</span></div>
+    <div class="s rv"><b>£2,875</b><span>vs spend-based targeting</span></div>
+    <div class="s rv"><b>14</b><span>point-in-time SQL features</span></div>
+    <a class="go rv" href="work/churn.html">Read the case study →</a>
+  </div>
+  <p class="honest">Real policy simulation (assumed £10 offer). Dot positions illustrative.</p>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="mq-track"><span>PyTorch</span><span>QLoRA</span><span>BM25</span><span>FastAPI</span><span>LightGBM</span><span>PostgreSQL</span><span>Kafka</span><span>Go</span><span>SHAP</span><span>Ollama</span><span>React</span><span>LangGraph</span><span>Spark</span><span>Streamlit</span></div></div>
+
+<!-- ============ THE WALL: every public repo ============ -->
+<section class="tlog" id="log" aria-labelledby="log-h">
+  <div class="in-pad">
+    <div class="w-head"><span class="mono">04 — Everything on GitHub</span><span class="mono">Public repos · 2024 → 2026</span></div>
+    <h2 id="log-h" class="split" style="margin-top:4vh">Everything<br><span class="o">I've built.</span></h2>
+    <div class="index-meta rv"><p>Every public repo, as a picture. Click one to open it.</p><span class="mono">19 repos</span></div>
+  </div>
+  <div class="curve rv"></div>
+  <div class="tl-filter" role="group" aria-label="Filter by kind"></div>
+  <div class="wall"></div>
+</section>
+
+<!-- ============ CONTACT: the main call to action ============ -->
+<section class="contact" id="contact" aria-labelledby="c-h">
+  <div class="c-top mono"><span>05 — Contact</span><span class="avail"><i aria-hidden="true"></i>Open to roles · 2027 graduate</span></div>
+  <h2 id="c-h" class="split">Hiring for AI / ML?<br><span class="o">Let's talk.</span></h2>
+  <a class="c-mail" href="mailto:saivenkat262005@gmail.com?subject=Opportunity%20for%20Sai%20Venkat" data-cursor="Email"><span>saivenkat262005@<wbr>gmail.com</span><b aria-hidden="true">↗</b></a>
+  <div class="c-actions">
+    <button class="btn solid" data-copy-email>Copy email</button>
+    <a class="btn" href="https://www.linkedin.com/in/saivenkat7/" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a class="btn" href="https://github.com/saiiexd" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="btn" href="https://huggingface.co/saiiexd" target="_blank" rel="noopener">Hugging Face ↗</a>
+  </div>
+  <div class="c-grid">
+    <div><span class="mono">Looking for</span><p>AI / ML engineering, data science and software engineering roles</p></div>
+    <div><span class="mono">When</span><p>Internships now, full-time after I graduate in 2027</p></div>
+    <div><span class="mono">Based in</span><p>India</p></div>
+    <div><span class="mono">Résumé</span><p>On request, by email</p></div>
+  </div>
+  <div class="c-foot mono"><span>© 2026 Sai Venkat</span><span>Static site · no trackers</span><a href="#top">Back to top ↑</a></div>
+</section>
+</main>
+
+<div class="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pal-box">
+    <input type="text" placeholder="Jump to a project, demo or link…" aria-label="Search">
+    <ul role="listbox"></ul>
+    <div class="pal-foot mono"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/v3-site.js"></script>
+<script src="js/v3-hero.js"></script>
+<script src="js/v3-churn.js"></script>
+<script src="js/v3-worlds.js"></script>
+<script src="js/viz-a.js"></script>
+<script src="js/viz-b.js"></script>
+<script src="js/viz-c.js"></script>
+<script src="js/repos.js"></script>
+<script src="js/v3-log.js"></script>
+<script src="js/v3-fx.js"></script>
+</body>
+</html>

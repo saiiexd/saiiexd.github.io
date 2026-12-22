@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-world="extraction">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipt extraction with a fine-tuned LLM — Sai Venkat</title>
+<meta name="description" content="Fine-tuning Qwen3-1.7B with QLoRA on a 6 GB laptop GPU raised receipt field accuracy from 75.0% to 93.4% on 347 held-out receipts.">
+<meta name="theme-color" content="#ece8df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia' font-style='italic' font-size='34' fill='%23d6b97b'%3Es%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/case-v3.css">
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top grid mono">
+  <a class="brand" href="../index.html" aria-label="Sai Venkat, home"><span class="mark">s</span><span class="mono">Sai Venkat</span></a>
+  <span class="clock">India · <b data-clock>--:--</b> IST</span>
+  <nav aria-label="Sections"><a href="../index.html#worlds">Work</a><a href="../index.html#log">All projects</a><a href="../index.html#contact">Contact</a></nav>
+  <button class="kbtn mono" data-palette aria-label="Open command palette">Search <span data-kbd>Ctrl K</span></button>
+</header>
+<div class="rail" aria-hidden="true"><i></i><b>00</b></div>
+
+<section class="c-hero grid">
+  <p class="crumbs mono lines" data-hero style="grid-column:1/13"><span class="line"><span><a href="../index.html#worlds">← All work</a> · 01 — Document AI · Nov 2026</span></span></p>
+  <h1 class="lines" data-hero><span class="line"><span>A small model that</span></span><span class="line"><span>reads receipts <em>better</em></span></span><span class="line"><span><em>than a bigger one.</em></span></span></h1>
+  <p class="dek lines" data-hero><span class="line"><span>Qwen3-1.7B, fine-tuned with QLoRA in 33 minutes on a 6 GB laptop GPU, beats the 4B model it was compared with.</span></span></p>
+  <div class="c-big rv">
+    <div class="delta"><span class="from">75.0</span><span class="arr">→</span><span class="to">93.4</span></div>
+    <div class="mono delta-cap">Field accuracy %, 347 held-out receipts</div>
+  </div>
+  <div class="meta grid" style="grid-column:1/13;padding:0">
+    <div class="rv"><span class="mono">Model</span><p>Qwen3-1.7B, 4-bit NF4, LoRA r=16 on all 7 projections: 17.4M trainable (1.0%)</p></div>
+    <div class="rv d1"><span class="mono">Data</span><p>SROIE (ICDAR 2019): 973 receipts. Train 563 / val 63 / test 347</p></div>
+    <div class="rv d2"><span class="mono">Hardware</span><p>RTX 3050 laptop, 6 GB. 3 epochs in 33.4 min, peak 4,871 MB</p></div>
+    <div class="rv d3"><span class="mono">Stack</span><p>Python, PyTorch, Transformers, PEFT, bitsandbytes, FastAPI</p></div>
+  </div>
+</section>
+
+<main class="story grid" id="story">
+  <ul class="chapters" aria-label="Chapters">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#approach">What I did</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#replay">Replay</a></li>
+    <li><a href="#limits">Limits</a></li>
+    <li><a href="#links">Links</a></li>
+  </ul>
+  <div class="story-body">
+    <section class="ch" id="problem">
+      <span class="mono k rv">01 · Problem</span>
+      <h2 class="lines"><span class="line"><span>Receipts are boring. <em>Reading them isn’t.</em></span></span></h2>
+      <p class="rv">Businesses process piles of receipts. Large hosted LLMs extract fields well, but they cost money per call, add latency and send documents to a third party. <b>Can a small model, fine-tuned cheaply and running on a laptop GPU, do the job reliably?</b></p>
+    </section>
+    <section class="ch" id="approach">
+      <span class="mono k rv">02 · What I did</span>
+      <h2 class="lines"><span class="line"><span>Fix the data. <em>Then</em> the model.</span></span></h2>
+      <ol class="steps rv">
+        <li><span><b>Checked the data first.</b> One public copy of SROIE cuts every OCR line at its first comma, so the labelled address appeared in the text for only 4% of receipts. Reading the original OCR files raised that to 86%.</span></li>
+        <li><span><b>Wrote the metric before any model ran:</b> per-field exact match after light normalisation, plus valid-JSON rate, with tests.</span></li>
+        <li><span><b>Ran baselines without fine-tuning:</b> Qwen3-0.6B, Qwen3-1.7B and a larger qwen3:4b, all with one fixed prompt.</span></li>
+        <li><span><b>Fine-tuned with QLoRA,</b> loss on answer tokens only. Picked the epoch on validation and used the test set once, at the end.</span></li>
+        <li><span><b>Sorted every wrong field into an error category,</b> then served the model through FastAPI and a web demo, and published the adapter on Hugging Face.</span></li>
+      </ol>
+      <blockquote class="pull rv">A broken public copy of the data hid the labelled address from the model on 96% of receipts. That was fixed before any training.</blockquote>
+    </section>
+    <section class="ch" id="results">
+      <span class="mono k rv">03 · Results</span>
+      <h2 class="lines"><span class="line"><span>The small model <em>wins.</em></span></span></h2>
+      <figure class="fig rv">
+        <div class="fig-head"><div><h3>Field accuracy by system</h3><p>Test split, 347 receipts, one run</p></div><div class="legend"><span class="key mono" style="--k:var(--gold-mark)">Mine</span><span class="key mono" style="--k:var(--base-mark)">Others</span></div></div>
+        <div class="chart" data-fig="systems"></div>
+        <details class="tbl"><summary class="mono">Show as table ↓</summary><div class="tbl-wrap"><table><thead><tr><th>System</th><th>Field acc %</th><th>All 4 exact %</th><th>Valid JSON %</th><th>Median s</th></tr></thead><tbody><tr><td>Qwen3-0.6B, base</td><td>67.4</td><td>25.1</td><td>100</td><td>2.69</td></tr><tr><td>Qwen3-1.7B, base</td><td>75.0</td><td>29.4</td><td>100</td><td>3.49</td></tr><tr class="me"><td>Qwen3-1.7B + QLoRA (mine)</td><td>93.4</td><td>76.4</td><td>100</td><td>3.61</td></tr><tr><td>qwen3:4b via Ollama</td><td>80.0</td><td>39.8</td><td>100</td><td>5.56</td></tr></tbody></table></div></details>
+      </figure>
+      <figure class="fig rv">
+        <div class="fig-head"><div><h3>Exact match per field</h3><p>Same Qwen3-1.7B, before and after fine-tuning</p></div><div class="legend"><span class="key mono" style="--k:var(--base-mark)">Base</span><span class="key mono" style="--k:var(--gold-mark)">Fine-tuned</span></div></div>
+        <div class="chart" data-fig="fields"></div>
+        <details class="tbl"><summary class="mono">Show as table ↓</summary><div class="tbl-wrap"><table><thead><tr><th>Field</th><th>Base %</th><th>Fine-tuned %</th><th>Gain</th></tr></thead><tbody><tr><td>Company</td><td>73.2</td><td>94.8</td><td>+21.6</td></tr><tr><td>Date</td><td>97.4</td><td>98.6</td><td>+1.2</td></tr><tr><td>Address</td><td>47.3</td><td>83.3</td><td>+36.0</td></tr><tr><td>Total</td><td>82.1</td><td>97.1</td><td>+15.0</td></tr></tbody></table></div></details>
+      </figure>
+      <p class="rv">Fine-tuning added <b>+18.4 points</b> of field accuracy and <b>+47.0 points</b> of fully correct receipts. Every number is generated by a script from saved metric files.</p>
+    </section>
+    <section class="ch" id="replay">
+      <span class="mono k rv">04 · Replay</span>
+      <h2 class="lines"><span class="line"><span>See it <em>read.</em></span></span></h2>
+      <p class="rv">Real predictions saved from the test run. Pick a receipt and flip between the base model and the fine-tuned one. The last receipt is one the fine-tuned model still gets wrong.</p>
+      <div class="replay rv" data-replay="extraction">
+        <div class="replay-top"><span class="rec mono">Recorded · SROIE test</span>
+          <div class="seg" role="group" aria-label="Model"><button data-mode="base">Base</button><button data-mode="ft" class="on">Fine-tuned</button></div>
+          <span class="mono" data-score></span></div>
+        <div class="picks" role="group" aria-label="Receipt"></div>
+        <div class="replay-body"><div class="fields"></div></div>
+      </div>
+      <p class="note rv">OCR text is not republished; fields and labels come from the repo’s saved predictions.</p>
+    </section>
+    <section class="ch" id="limits">
+      <span class="mono k rv">05 · Limits</span>
+      <h2 class="lines"><span class="line"><span>What this <em>doesn’t</em> show</span></span></h2>
+      <p class="rv">The fine-tuned model ran on a 4-bit base and the base model in bf16, so the gain also includes the effect of 4-bit loading.</p>
+      <p class="rv">46 of the 91 wrong fields have a label that does not appear word for word in the OCR text (OCR errors or label noise). Address is the hardest field: one receipt’s OCR says “81750” while its label says “B1750”. The model wrote “81750” and was marked wrong.</p>
+    </section>
+    <section class="ch" id="links">
+      <span class="mono k rv">06 · Links</span>
+      <h2 class="lines"><span class="line"><span>Try it <em>yourself.</em></span></span></h2>
+      <div class="contact-row rv" style="margin-top:28px"><a class="lnk" href="https://saiiexd.github.io/llm-document-extraction/" target="_blank" rel="noopener">Live demo ↗</a><a class="lnk" href="https://github.com/saiiexd/llm-document-extraction" target="_blank" rel="noopener">Code on GitHub ↗</a><a class="lnk" href="https://huggingface.co/saiiexd/qwen3-1.7b-qlora-receipt-extraction" target="_blank" rel="noopener">Model on Hugging Face ↗</a></div>
+    </section>
+  </div>
+</main>
+
+<a class="next" href="rag.html" data-cursor="Next">
+  <span class="mono">Next project · 02</span>
+  <strong>Hybrid <em>RAG</em> →</strong>
+</a>
+
+<div class="foot grid mono" style="margin-top:0">
+  <span>© 2026 Sai Venkat</span>
+  <span>India · <span data-clock>--:--</span> IST</span>
+  <button class="mono" data-top>Back to top ↑</button>
+</div>
+
+<div class="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pal-box">
+    <input type="text" placeholder="Jump to a project, demo or link…" aria-label="Search">
+    <ul role="listbox"></ul>
+    <div class="pal-foot mono"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/figures.js"></script>
+<script src="../js/case.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

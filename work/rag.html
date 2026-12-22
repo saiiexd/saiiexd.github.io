@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-world="rag">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid RAG for financial Q&amp;A — Sai Venkat</title>
+<meta name="description" content="Hybrid retrieval built from scratch over 57,638 finance posts: nDCG@10 0.391 vs 0.377 for dense search alone, on 648 FiQA test questions.">
+<meta name="theme-color" content="#ece8df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia' font-style='italic' font-size='34' fill='%23d6b97b'%3Es%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/case-v3.css">
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top grid mono">
+  <a class="brand" href="../index.html" aria-label="Sai Venkat, home"><span class="mark">s</span><span class="mono">Sai Venkat</span></a>
+  <span class="clock">India · <b data-clock>--:--</b> IST</span>
+  <nav aria-label="Sections"><a href="../index.html#worlds">Work</a><a href="../index.html#log">All projects</a><a href="../index.html#contact">Contact</a></nav>
+  <button class="kbtn mono" data-palette aria-label="Open command palette">Search <span data-kbd>Ctrl K</span></button>
+</header>
+<div class="rail" aria-hidden="true"><i></i><b>00</b></div>
+
+<section class="c-hero grid">
+  <p class="crumbs mono lines" data-hero style="grid-column:1/13"><span class="line"><span><a href="../index.html#worlds">← All work</a> · 02 — Retrieval / RAG · Nov 2026</span></span></p>
+  <h1 class="lines" data-hero><span class="line"><span>Search for finance</span></span><span class="line"><span>questions, <em>built</em></span></span><span class="line"><span><em>from scratch.</em></span></span></h1>
+  <p class="dek lines" data-hero><span class="line"><span>Hand-written BM25 fused with dense embeddings over 57,638 posts. A local LLM answers and cites its sources.</span></span></p>
+  <div class="c-big rv">
+    <div class="delta"><span class="from">0.377</span><span class="arr">→</span><span class="to">0.391</span></div>
+    <div class="mono delta-cap">nDCG@10, dense-only → hybrid, 648 test questions</div>
+  </div>
+  <div class="meta grid" style="grid-column:1/13;padding:0">
+    <div class="rv"><span class="mono">Corpus</span><p>FiQA-2018: 57,638 posts, 648 test questions with human labels</p></div>
+    <div class="rv d1"><span class="mono">Retrieval</span><p>BM25 from scratch + nomic-embed-text, weighted RRF</p></div>
+    <div class="rv d2"><span class="mono">Generation</span><p>qwen3:4b-instruct via Ollama, local, no paid API</p></div>
+    <div class="rv d3"><span class="mono">Stack</span><p>Python, NumPy, SciPy, FastAPI, GitHub Pages demo</p></div>
+  </div>
+</section>
+
+<main class="story grid" id="story">
+  <ul class="chapters" aria-label="Chapters">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#approach">What I did</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#replay">Replay</a></li>
+    <li><a href="#limits">Limits</a></li>
+    <li><a href="#links">Links</a></li>
+  </ul>
+  <div class="story-body">
+    <section class="ch" id="problem">
+      <span class="mono k rv">01 · Problem</span>
+      <h2 class="lines"><span class="line"><span>Finance questions, <em>answered with receipts.</em></span></span></h2>
+      <p class="rv">Answer personal-finance and investing questions from <b>57,638 forum posts</b>, show the posts used, and measure every stage against FiQA’s human relevance labels. Everything runs locally on a 6 GB laptop GPU, with no paid API.</p>
+    </section>
+    <section class="ch" id="pipeline">
+      <span class="mono k rv">02 · Pipeline</span>
+      <h2 class="lines"><span class="line"><span>Two searches, <em>one ranking.</em></span></span></h2>
+      <ol class="steps rv">
+        <li><span><b>Keyword search:</b> BM25 written from scratch on a scipy sparse matrix, top 100.</span></li>
+        <li><span><b>Dense search:</b> nomic-embed-text embeddings, exact numpy search, top 100.</span></li>
+        <li><span><b>Fusion:</b> weighted reciprocal rank fusion (k=10, BM25 weight 0.5), top 5.</span></li>
+        <li><span><b>Answer:</b> qwen3:4b-instruct via Ollama, citing posts as [D1]–[D5].</span></li>
+      </ol>
+    </section>
+    <section class="ch" id="approach">
+      <span class="mono k rv">03 · What I did</span>
+      <h2 class="lines"><span class="line"><span>Tune on dev. <em>Test once.</em></span></span></h2>
+      <ol class="steps rv">
+        <li><span><b>Sanity-checked BM25</b> against the published number: 0.243 nDCG@10 vs 0.236 in the BEIR paper.</span></li>
+        <li><span><b>Tuned 30 setups on the dev split.</b> Equal-weight fusion scored below dense alone (0.379 vs 0.398); halving the BM25 weight is what made hybrid worth having.</span></li>
+        <li><span><b>Tested cross-encoder reranking and dropped it:</b> it fixed weak BM25 rankings but did not clearly help on top of dense search.</span></li>
+        <li><span><b>Ran the test split once,</b> with a paired bootstrap (10,000 resamples) for confidence intervals.</span></li>
+        <li><span><b>Analysed all 212 test misses</b> automatically, comparing them with the 436 hits.</span></li>
+      </ol>
+      <blockquote class="pull rv">Equal-weight hybrid lost to dense search. The win only appeared after halving the keyword weight.</blockquote>
+    </section>
+    <section class="ch" id="results">
+      <span class="mono k rv">04 · Results</span>
+      <h2 class="lines"><span class="line"><span>Small, but <em>real.</em></span></span></h2>
+      <figure class="fig rv">
+        <div class="fig-head"><div><h3>nDCG@10 by setup</h3><p>Test split, 648 questions, one run</p></div><div class="legend"><span class="key mono" style="--k:var(--gold-mark)">Selected on dev</span><span class="key mono" style="--k:var(--base-mark)">Alternatives</span></div></div>
+        <div class="chart" data-fig="retrieval"></div>
+        <details class="tbl"><summary class="mono">Show as table ↓</summary><div class="tbl-wrap"><table><thead><tr><th>Setup</th><th>nDCG@10</th><th>Recall@10</th><th>Recall@100</th><th>MRR@10</th></tr></thead><tbody><tr class="me"><td>Hybrid, weighted RRF (selected)</td><td>0.391</td><td>0.469</td><td>0.688</td><td>0.468</td></tr><tr><td>Dense + MiniLM rerank</td><td>0.383</td><td>0.450</td><td>0.682</td><td>0.460</td></tr><tr><td>Dense only</td><td>0.377</td><td>0.450</td><td>0.682</td><td>0.455</td></tr><tr><td>BM25 only</td><td>0.243</td><td>0.304</td><td>0.534</td><td>0.306</td></tr></tbody></table></div></details>
+      </figure>
+      <p class="rv">Hybrid beats dense alone by <b>0.014 nDCG@10</b>; the 95% confidence interval [+0.004, +0.023] excludes zero. Real, but small: about 4% relative.</p>
+      <p class="rv"><b>Most misses are a ranking problem, not a search problem.</b> In 64% of misses the right post was retrieved but ranked below 10th. Low word overlap between question and post is about 10 times more common in misses than in hits.</p>
+      <p class="rv"><b>Answers stay grounded.</b> 100% of answers cite a post, none cite a post they were not given, and 93% cite a correct post when one was retrieved.</p>
+    </section>
+    <section class="ch" id="replay">
+      <span class="mono k rv">05 · Replay</span>
+      <h2 class="lines"><span class="line"><span>Ask it <em>something.</em></span></span></h2>
+      <p class="rv">Nine answers recorded from the local pipeline. Click a citation to read the post it came from. One question shows the model declining to answer.</p>
+      <div class="replay rv" data-replay="rag">
+        <div class="replay-top"><span class="rec mono">Recorded · local pipeline</span><span class="mono">qwen3:4b-instruct · top 5 posts</span></div>
+        <div class="picks" role="group" aria-label="Question"></div>
+        <div class="replay-body"><p class="answer" aria-live="polite"></p><div class="source"></div><div class="timing"></div></div>
+      </div>
+    </section>
+    <section class="ch" id="limits">
+      <span class="mono k rv">06 · Limits</span>
+      <h2 class="lines"><span class="line"><span>What this <em>doesn’t</em> show</span></span></h2>
+      <p class="rv">Answer correctness is not measured, because FiQA has no reference answers, and the LLM judge is not validated against human labels. The public demo replays recorded answers; live questions need the local setup.</p>
+    </section>
+    <section class="ch" id="links">
+      <span class="mono k rv">07 · Links</span>
+      <h2 class="lines"><span class="line"><span>Try it <em>yourself.</em></span></span></h2>
+      <div class="contact-row rv" style="margin-top:28px"><a class="lnk" href="https://saiiexd.github.io/hybrid-rag-financial-qa/" target="_blank" rel="noopener">Live demo ↗</a><a class="lnk" href="https://github.com/saiiexd/hybrid-rag-financial-qa" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+    </section>
+  </div>
+</main>
+
+<a class="next" href="churn.html" data-cursor="Next">
+  <span class="mono">Next project · 03</span>
+  <strong>Customer <em>churn</em> →</strong>
+</a>
+
+<div class="foot grid mono" style="margin-top:0">
+  <span>© 2026 Sai Venkat</span>
+  <span>India · <span data-clock>--:--</span> IST</span>
+  <button class="mono" data-top>Back to top ↑</button>
+</div>
+
+<div class="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pal-box">
+    <input type="text" placeholder="Jump to a project, demo or link…" aria-label="Search">
+    <ul role="listbox"></ul>
+    <div class="pal-foot mono"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/figures.js"></script>
+<script src="../js/case.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>

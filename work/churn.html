@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-root="../" data-world="churn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer churn &amp; retention offers — Sai Venkat</title>
+<meta name="description" content="Churn prediction on 1M real UK retail invoice lines: PR-AUC 0.596, and an expected-value offer rule estimated at +£2,147 over 3 months, vs −£728 for targeting big spenders.">
+<meta name="theme-color" content="#ece8df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='58%25' text-anchor='middle' dominant-baseline='middle' font-family='Georgia' font-style='italic' font-size='34' fill='%23d6b97b'%3Es%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../css/fonts.css">
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/case-v3.css">
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top grid mono">
+  <a class="brand" href="../index.html" aria-label="Sai Venkat, home"><span class="mark">s</span><span class="mono">Sai Venkat</span></a>
+  <span class="clock">India · <b data-clock>--:--</b> IST</span>
+  <nav aria-label="Sections"><a href="../index.html#worlds">Work</a><a href="../index.html#log">All projects</a><a href="../index.html#contact">Contact</a></nav>
+  <button class="kbtn mono" data-palette aria-label="Open command palette">Search <span data-kbd>Ctrl K</span></button>
+</header>
+<div class="rail" aria-hidden="true"><i></i><b>00</b></div>
+
+<section class="c-hero grid">
+  <p class="crumbs mono lines" data-hero style="grid-column:1/13"><span class="line"><span><a href="../index.html#worlds">← All work</a> · 03 — Data science · Nov 2026</span></span></p>
+  <h1 class="lines" data-hero><span class="line"><span>Who is about to</span></span><span class="line"><span>leave, and <em>who is</em></span></span><span class="line"><span><em>worth an offer?</em></span></span></h1>
+  <p class="dek lines" data-hero><span class="line"><span>Real UK retail data in PostgreSQL, features in SQL, LightGBM on time-based splits, and a rule for who gets a retention offer.</span></span></p>
+  <div class="c-big rv">
+    <div class="delta"><span class="from">−£728</span><span class="arr">→</span><span class="to">+£2,147</span></div>
+    <div class="mono delta-cap">Est. 3-month result: offers to big spenders → to the customers my model picks</div>
+  </div>
+  <div class="meta grid" style="grid-column:1/13;padding:0">
+    <div class="rv"><span class="mono">Data</span><p>UCI Online Retail II: 1,067,371 invoice lines, 797,815 after cleaning</p></div>
+    <div class="rv d1"><span class="mono">Storage</span><p>PostgreSQL, SQL views for KPIs, RFM and cohorts</p></div>
+    <div class="rv d2"><span class="mono">Model</span><p>LightGBM on 14 point-in-time SQL features</p></div>
+    <div class="rv d3"><span class="mono">Serving</span><p>FastAPI + Streamlit, 41 automated tests in CI</p></div>
+  </div>
+</section>
+
+<main class="story grid" id="story">
+  <ul class="chapters" aria-label="Chapters">
+    <li><a href="#problem">Problem</a></li>
+    <li><a href="#approach">What I did</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#replay">Replay</a></li>
+    <li><a href="#limits">Limits</a></li>
+    <li><a href="#links">Links</a></li>
+  </ul>
+  <div class="story-body">
+    <section class="ch" id="problem">
+      <span class="mono k rv">01 · Problem</span>
+      <h2 class="lines"><span class="line"><span>Who leaves, and <em>who’s worth keeping?</em></span></span></h2>
+      <p class="rv">A UK online retailer wants to know which active customers will <b>stop buying in the next 90 days</b>, and whether contacting them with a retention offer is worth what the offer costs.</p>
+    </section>
+    <section class="ch" id="approach">
+      <span class="mono k rv">02 · What I did</span>
+      <h2 class="lines"><span class="line"><span>SQL first. <em>Then</em> the model.</span></span></h2>
+      <ol class="steps rv">
+        <li><span><b>Validated and cleaned</b> with three recorded rules: no customer ID, exact duplicates, zero prices. Cancellations were kept and flagged as a churn signal.</span></li>
+        <li><span><b>Wrote churn features in SQL</b> using only invoices before each snapshot date, then checked them against an independent pandas version: every column matched for all 2,768 test customers.</span></li>
+        <li><span><b>Split by time, not at random:</b> train on monthly snapshots Jun 2010 – Mar 2011, validate on Jun 2011, test once on Sep 2011.</span></li>
+        <li><span><b>Explained the drivers with SHAP,</b> then built an expected-value rule that offers only where the expected saving beats the cost.</span></li>
+      </ol>
+      <blockquote class="pull rv">A good model is not the goal. A good decision is: who gets the £10 offer, and who doesn’t.</blockquote>
+    </section>
+    <section class="ch" id="results">
+      <span class="mono k rv">03 · Results</span>
+      <h2 class="lines"><span class="line"><span>Fewer offers, <em>more saved.</em></span></span></h2>
+      <figure class="fig rv">
+        <div class="fig-head"><div><h3>PR-AUC for 90-day churn</h3><p>Test month, 2,768 customers</p></div><div class="legend"><span class="key mono" style="--k:var(--gold-mark)">Mine</span><span class="key mono" style="--k:var(--base-mark)">Baselines</span></div></div>
+        <div class="chart" data-fig="prauc"></div>
+        <details class="tbl"><summary class="mono">Show as table ↓</summary><div class="tbl-wrap"><table><thead><tr><th>Model</th><th>PR-AUC</th></tr></thead><tbody><tr class="me"><td>LightGBM (mine)</td><td>0.596</td></tr><tr><td>Logistic regression, all features</td><td>0.592</td></tr><tr><td>Logistic regression, RFM</td><td>0.581</td></tr><tr><td>Recency rule</td><td>0.544</td></tr><tr><td>Random (churn rate)</td><td>0.393</td></tr></tbody></table></div></details>
+      </figure>
+      <figure class="fig rv">
+        <div class="fig-head"><div><h3>Estimated 3-month result by offer policy</h3><p>Assumed £10 offer applied to real customer behaviour</p></div><div class="legend"><span class="key mono" style="--k:var(--gold-mark)">Model’s picks</span><span class="key mono" style="--k:var(--base-mark)">Other policies</span></div></div>
+        <div class="chart" data-fig="offers"></div>
+        <details class="tbl"><summary class="mono">Show as table ↓</summary><div class="tbl-wrap"><table><thead><tr><th>Who gets a £10 offer</th><th>Contacted</th><th>Estimated result</th></tr></thead><tbody><tr><td>Everyone</td><td>2,768</td><td>−£10,227</td></tr><tr><td>Biggest spenders only</td><td>1,121</td><td>−£728</td></tr><tr class="me"><td>Customers my model picks</td><td>763</td><td>+£2,147</td></tr><tr><td>Perfect hindsight (upper bound)</td><td>500</td><td>+£9,206</td></tr></tbody></table></div></details>
+      </figure>
+      <p class="rv">PR-AUC <b>0.596</b> (95% CI 0.566–0.628) vs 0.544 for a recency rule. The model’s advantage over spend-based targeting is <b>£2,875</b> (95% CI £2,303–£3,431).</p>
+    </section>
+    <section class="ch" id="replay">
+      <span class="mono k rv">04 · Replay</span>
+      <h2 class="lines"><span class="line"><span>Who it <em>flagged.</em></span></span></h2>
+      <p class="rv">Customers the model scored on the last snapshot in the data, with the reasons SHAP gave for each score.</p>
+      <div class="replay rv" data-replay="churn">
+        <div class="replay-top"><span class="rec mono">Recorded · final snapshot</span><span class="mono" data-meta></span></div>
+        <div class="replay-body"><div class="cust"></div></div>
+      </div>
+    </section>
+    <section class="ch" id="limits">
+      <span class="mono k rv">05 · Limits</span>
+      <h2 class="lines"><span class="line"><span>What this <em>doesn’t</em> show</span></span></h2>
+      <p class="rv">No offer was actually sent. The offer figures apply an assumed offer cost, save rate and margin to customers’ real behaviour. The data has no cost columns, so the analytics report revenue, not profit.</p>
+      <p class="rv">LightGBM beats logistic regression on RFM features only by a small margin (+0.015 PR-AUC).</p>
+    </section>
+    <section class="ch" id="links">
+      <span class="mono k rv">06 · Links</span>
+      <h2 class="lines"><span class="line"><span>Try it <em>yourself.</em></span></span></h2>
+      <div class="contact-row rv" style="margin-top:28px"><a class="lnk" href="https://saiiexd.github.io/business-analytics-decision-intelligence/" target="_blank" rel="noopener">Live demo ↗</a><a class="lnk" href="https://github.com/saiiexd/business-analytics-decision-intelligence" target="_blank" rel="noopener">Code on GitHub ↗</a></div>
+    </section>
+  </div>
+</main>
+
+<a class="next" href="extraction.html" data-cursor="Next">
+  <span class="mono">Back to the start · 01</span>
+  <strong>Receipt <em>extraction</em> →</strong>
+</a>
+
+<div class="foot grid mono" style="margin-top:0">
+  <span>© 2026 Sai Venkat</span>
+  <span>India · <span data-clock>--:--</span> IST</span>
+  <button class="mono" data-top>Back to top ↑</button>
+</div>
+
+<div class="pal" role="dialog" aria-modal="true" aria-label="Command palette">
+  <div class="pal-box">
+    <input type="text" placeholder="Jump to a project, demo or link…" aria-label="Search">
+    <ul role="listbox"></ul>
+    <div class="pal-foot mono"><span>↑↓ move</span><span>↵ open</span><span>esc close</span></div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/charts.js"></script>
+<script src="../js/figures.js"></script>
+<script src="../js/case.js"></script>
+<script src="../js/main.js"></script>
+</body>
+</html>
