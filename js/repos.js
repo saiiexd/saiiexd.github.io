@@ -59,7 +59,7 @@ window.REPOS = [
     art: { cells: [{ t: 'emb = MiniLM.encode(tickets)' }, { t: 'RandomForest().fit(emb, queue)' }, { t: 'accuracy 0.569 · macro-F1 0.446', out: 1 }] },
     facts: [{ v: '57%', l: 'queue accuracy, embedding + random-forest baseline, 4,950 test tickets' }, { v: '10', l: 'queues' }],
     stack: ['PyTorch', 'sentence-transformers', 'FastAPI'], note: 'Built with Anushka Jain.' },
-  { name: 'retail-analytics-platform', badge: 'Early work', big: '1.07M', kind: 'ml', date: '2026-04-03', title: 'Retail analytics',
+  { name: 'retail-analytics-platform', badge: 'Early work', big: '1.07M', kind: 'ml', date: '2026-04-03', title: 'Retail analytics', code: GH + 'retail-analytics-platform',
     line: 'Loads a million retail transactions into Postgres, segments customers by RFM and forecasts revenue with Prophet.',
     art: { cells: [{ t: 'df.shape' }, { t: '(1067371, 8)', out: 1 }, { t: 'rfm_segments(df).value_counts()' }, { t: 'Regular 2873 · At Risk 1523 · Loyal 1008 · Best 474', out: 1 }] },
     facts: [{ v: '1.07M', l: 'transactions, 805,549 after cleaning' }, { v: '4', l: 'RFM customer segments' }], stack: ['pandas', 'Postgres', 'Prophet', 'Streamlit'], note: 'Early analytics work.' },
